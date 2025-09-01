@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Structures Quiz</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+    <div id="quiz-container" class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6 sm:p-8 text-center flex flex-col items-center">
+        <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-6">Data Structures Quiz</h1>
+
+        <!-- Quiz Section -->
+        <div id="quiz-section" class="w-full">
+            <p id="question-counter" class="text-lg text-gray-600 mb-4"></p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold mb-6 text-gray-900"></h2>
+            
+            <div id="options-container" class="grid gap-4 w-full">
+                <!-- Buttons for answer options will be inserted here by JavaScript -->
+            </div>
+            
+            <!-- Message for correct/incorrect answers -->
+            <div id="feedback-message" class="mt-4 text-lg font-medium h-6"></div>
+        </div>
+
+        <!-- Score Section -->
+        <div id="score-section" class="w-full hidden flex flex-col items-center">
+            <h2 class="text-2xl sm:text-3xl font-bold mb-4 text-gray-800">Quiz Completed!</h2>
+            <p class="text-xl sm:text-2xl mb-6 text-gray-700">Your final score is: <span id="final-score" class="font-bold text-blue-600"></span></p>
+            <button id="restart-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full transition-colors duration-200 shadow-md">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What is a Stack?",
+                options: ["A data structure based on the LIFO principle", "A data structure based on the FIFO principle", "A collection of nodes with pointers to the next node", "A data structure for storing key-value pairs"],
+                answer: "A data structure based on the LIFO principle"
+            },
+            {
+                question: "Which data structure uses the 'First In, First Out' (FIFO) principle?",
+                options: ["Stack", "Array", "Queue", "Linked List"],
+                answer: "Queue"
+            },
+            {
+                question: "What is the time complexity of searching in a sorted array using Binary Search?",
+                options: ["O(n)", "O(log n)", "O(n^2)", "O(1)"],
+                answer: "O(log n)"
+            },
+            {
+                question: "A Linked List is a collection of what?",
+                options: ["Arrays", "Pointers", "Nodes", "Tables"],
+                answer: "Nodes"
+            },
+            {
+                question: "Which data structure is typically used for implementing a 'undo' feature in a text editor?",
+                options: ["Queue", "Hash Table", "Stack", "Binary Tree"],
+                answer: "Stack"
+            },
+            {
+                question: "A Hash Table stores data in which format?",
+                options: ["Hierarchical order", "Sorted order", "Linked nodes", "Key-value pairs"],
+                answer: "Key-value pairs"
+            },
+            {
+                question: "Which of the following is a non-linear data structure?",
+                options: ["Array", "Linked List", "Queue", "Tree"],
+                answer: "Tree"
+            },
+            {
+                question: "What is a 'node' in a data structure?",
+                options: ["A memory address", "An element containing data and links to other elements", "A function", "A pointer"],
+                answer: "An element containing data and links to other elements"
+            },
+            {
+                question: "Which data structure is best suited for representing a social network's connections?",
+                options: ["Stack", "Queue", "Linked List", "Graph"],
+                answer: "Graph"
+            },
+            {
+                question: "In which data structure are elements inserted and deleted from only one end?",
+                options: ["Queue", "Linked List", "Stack", "Array"],
+                answer: "Stack"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionCounterEl = document.getElementById('question-counter');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackMessageEl = document.getElementById('feedback-message');
+        const quizSectionEl = document.getElementById('quiz-section');
+        const scoreSectionEl = document.getElementById('score-section');
+        const finalScoreEl = document.getElementById('final-score');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Function to display the current question
+        function showQuestion() {
+            resetState();
+            const currentQuestion = questions[currentQuestionIndex];
+            questionCounterEl.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            questionTextEl.textContent = currentQuestion.question;
+
+            // Create buttons for each option
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('bg-gray-200', 'hover:bg-gray-300', 'text-gray-800', 'font-medium', 'py-3', 'px-4', 'rounded-lg', 'transition-colors', 'duration-200', 'w-full', 'text-left');
+                optionsContainerEl.appendChild(button);
+                button.addEventListener('click', () => selectAnswer(option));
+            });
+        }
+
+        // Function to handle the selected answer
+        function selectAnswer(selectedOption) {
+            const currentQuestion = questions[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+
+            // Provide visual feedback
+            Array.from(optionsContainerEl.children).forEach(button => {
+                if (button.textContent === currentQuestion.answer) {
+                    button.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                    button.classList.add('bg-green-500', 'text-white');
+                } else if (button.textContent === selectedOption) {
+                    button.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                    button.classList.add('bg-red-500', 'text-white');
+                }
+                button.disabled = true; // Disable all buttons after an answer is selected
+            });
+            
+            // Update score and display message
+            if (isCorrect) {
+                score++;
+                feedbackMessageEl.textContent = "Correct!";
+                feedbackMessageEl.classList.remove('text-red-600');
+                feedbackMessageEl.classList.add('text-green-600');
+            } else {
+                feedbackMessageEl.textContent = "Incorrect.";
+                feedbackMessageEl.classList.remove('text-green-600');
+                feedbackMessageEl.classList.add('text-red-600');
+            }
+
+            // Move to the next question after a short delay
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    showScore();
+                }
+            }, 1000);
+        }
+
+        // Function to reset the state for the next question
+        function resetState() {
+            while (optionsContainerEl.firstChild) {
+                optionsContainerEl.removeChild(optionsContainerEl.firstChild);
+            }
+            feedbackMessageEl.textContent = '';
+        }
+
+        // Function to show the final score
+        function showScore() {
+            quizSectionEl.classList.add('hidden');
+            scoreSectionEl.classList.remove('hidden');
+            finalScoreEl.textContent = `${score} out of ${questions.length}`;
+        }
+
+        // Event listener for the restart button
+        restartBtn.addEventListener('click', () => {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizSectionEl.classList.remove('hidden');
+            scoreSectionEl.classList.add('hidden');
+            showQuestion();
+        });
+
+        // Initial call to start the quiz
+        showQuestion();
+
+    </script>
+</body>
+</html>
